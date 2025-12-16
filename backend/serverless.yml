@@ -1,0 +1,407 @@
+service: sitealike-api
+
+frameworkVersion: '3'
+
+plugins:
+  - serverless-esbuild
+  - serverless-offline
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  stage: ${opt:stage, 'dev'}
+  region: ${opt:region, 'us-east-1'}
+  memorySize: 256
+  timeout: 29
+  environment:
+    NODE_ENV: ${self:provider.stage}
+    DATABASE_HOST: ${env:DATABASE_HOST, ''}
+    DATABASE_PORT: ${env:DATABASE_PORT, '5432'}
+    DATABASE_NAME: ${env:DATABASE_NAME, 'sitealike'}
+    DATABASE_USER: ${env:DATABASE_USER, ''}
+    DATABASE_PASSWORD: ${env:DATABASE_PASSWORD, ''}
+    S3_BUCKET_SCREENSHOTS: ${self:custom.screenshotsBucket}
+    SQS_QUEUE_SCREENSHOTS: !Ref ScreenshotQueue
+    COGNITO_USER_POOL_ID: !Ref CognitoUserPool
+    COGNITO_CLIENT_ID: !Ref CognitoUserPoolClient
+    CLOUDFRONT_URL: !GetAtt CloudFrontDistribution.DomainName
+  
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:GetObject
+            - s3:DeleteObject
+          Resource:
+            - !Sub 'arn:aws:s3:::${self:custom.screenshotsBucket}/*'
+        - Effect: Allow
+          Action:
+            - sqs:SendMessage
+            - sqs:ReceiveMessage
+            - sqs:DeleteMessage
+            - sqs:GetQueueAttributes
+          Resource:
+            - !GetAtt ScreenshotQueue.Arn
+
+custom:
+  screenshotsBucket: sitealike-screenshots-${self:provider.stage}
+  frontendBucket: sitealike-frontend-${self:provider.stage}
+  
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    exclude:
+      - '@sparticuz/chromium'
+    target: node20
+    platform: node
+    concurrency: 10
+
+  serverless-offline:
+    httpPort: 3001
+    lambdaPort: 3002
+
+functions:
+  # ===== Sites =====
+  getSites:
+    handler: src/handlers/sites/getSites.handler
+    events:
+      - http:
+          path: /api/sites
+          method: get
+          cors: true
+
+  getSiteById:
+    handler: src/handlers/sites/getSiteById.handler
+    events:
+      - http:
+          path: /api/sites/{id}
+          method: get
+          cors: true
+
+  createSite:
+    handler: src/handlers/sites/createSite.handler
+    events:
+      - http:
+          path: /api/sites
+          method: post
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  updateSite:
+    handler: src/handlers/sites/updateSite.handler
+    events:
+      - http:
+          path: /api/sites/{id}
+          method: put
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  deleteSite:
+    handler: src/handlers/sites/deleteSite.handler
+    events:
+      - http:
+          path: /api/sites/{id}
+          method: delete
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  # ===== Tags =====
+  getTags:
+    handler: src/handlers/tags/getTags.handler
+    events:
+      - http:
+          path: /api/tags
+          method: get
+          cors: true
+
+  searchTags:
+    handler: src/handlers/tags/searchTags.handler
+    events:
+      - http:
+          path: /api/tags/search
+          method: get
+          cors: true
+
+  createTag:
+    handler: src/handlers/tags/createTag.handler
+    events:
+      - http:
+          path: /api/tags
+          method: post
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  # ===== Search =====
+  searchSites:
+    handler: src/handlers/search/searchSites.handler
+    events:
+      - http:
+          path: /api/search
+          method: get
+          cors: true
+
+  savedSearches:
+    handler: src/handlers/search/savedSearches.handler
+    events:
+      - http:
+          path: /api/search/saved
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+      - http:
+          path: /api/search/saved
+          method: post
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+      - http:
+          path: /api/search/saved/{id}
+          method: delete
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  # ===== Users =====
+  getProfile:
+    handler: src/handlers/users/getProfile.handler
+    events:
+      - http:
+          path: /api/users/me
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  updateProfile:
+    handler: src/handlers/users/updateProfile.handler
+    events:
+      - http:
+          path: /api/users/me
+          method: put
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  getBlacklist:
+    handler: src/handlers/users/getBlacklist.handler
+    events:
+      - http:
+          path: /api/users/me/blacklist
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  updateBlacklist:
+    handler: src/handlers/users/updateBlacklist.handler
+    events:
+      - http:
+          path: /api/users/me/blacklist
+          method: put
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  # ===== Admin =====
+  adminGetUsers:
+    handler: src/handlers/admin/getUsers.handler
+    events:
+      - http:
+          path: /api/admin/users
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  adminUpdateUser:
+    handler: src/handlers/admin/updateUser.handler
+    events:
+      - http:
+          path: /api/admin/users/{id}
+          method: put
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  adminGetStats:
+    handler: src/handlers/admin/getStats.handler
+    events:
+      - http:
+          path: /api/admin/stats
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  # ===== Screenshots =====
+  captureScreenshot:
+    handler: src/handlers/screenshots/captureScreenshot.handler
+    memorySize: 1536
+    timeout: 60
+    layers:
+      - arn:aws:lambda:${self:provider.region}:764866452798:layer:chromium:${self:custom.chromiumLayerVersion, '119'}
+    events:
+      - sqs:
+          arn: !GetAtt ScreenshotQueue.Arn
+          batchSize: 1
+
+resources:
+  Resources:
+    # ===== S3 Buckets =====
+    ScreenshotsBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ${self:custom.screenshotsBucket}
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          BlockPublicPolicy: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: true
+        CorsConfiguration:
+          CorsRules:
+            - AllowedHeaders: ['*']
+              AllowedMethods: [GET]
+              AllowedOrigins: ['*']
+              MaxAge: 3000
+
+    FrontendBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ${self:custom.frontendBucket}
+        WebsiteConfiguration:
+          IndexDocument: index.html
+          ErrorDocument: index.html
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          BlockPublicPolicy: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: true
+
+    # ===== SQS Queue =====
+    ScreenshotQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: sitealike-screenshot-queue-${self:provider.stage}
+        VisibilityTimeout: 120
+        MessageRetentionPeriod: 86400
+
+    # ===== CloudFront =====
+    CloudFrontDistribution:
+      Type: AWS::CloudFront::Distribution
+      Properties:
+        DistributionConfig:
+          Enabled: true
+          Origins:
+            - DomainName: !GetAtt ScreenshotsBucket.RegionalDomainName
+              Id: ScreenshotsS3Origin
+              S3OriginConfig:
+                OriginAccessIdentity: !Sub 'origin-access-identity/cloudfront/${CloudFrontOAI}'
+          DefaultCacheBehavior:
+            TargetOriginId: ScreenshotsS3Origin
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            ForwardedValues:
+              QueryString: false
+              Cookies:
+                Forward: none
+            DefaultTTL: 86400
+            MaxTTL: 31536000
+            MinTTL: 0
+
+    CloudFrontOAI:
+      Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
+      Properties:
+        CloudFrontOriginAccessIdentityConfig:
+          Comment: OAI for SiteAlike Screenshots
+
+    ScreenshotsBucketPolicy:
+      Type: AWS::S3::BucketPolicy
+      Properties:
+        Bucket: !Ref ScreenshotsBucket
+        PolicyDocument:
+          Statement:
+            - Effect: Allow
+              Principal:
+                CanonicalUser: !GetAtt CloudFrontOAI.S3CanonicalUserId
+              Action: s3:GetObject
+              Resource: !Sub '${ScreenshotsBucket.Arn}/*'
+
+    # ===== Cognito =====
+    CognitoUserPool:
+      Type: AWS::Cognito::UserPool
+      Properties:
+        UserPoolName: sitealike-users-${self:provider.stage}
+        AutoVerifiedAttributes:
+          - email
+        UsernameAttributes:
+          - email
+        Schema:
+          - Name: email
+            Required: true
+            Mutable: true
+          - Name: name
+            Required: false
+            Mutable: true
+        Policies:
+          PasswordPolicy:
+            MinimumLength: 8
+            RequireLowercase: true
+            RequireNumbers: true
+            RequireSymbols: false
+            RequireUppercase: true
+
+    CognitoUserPoolClient:
+      Type: AWS::Cognito::UserPoolClient
+      Properties:
+        ClientName: sitealike-web-${self:provider.stage}
+        UserPoolId: !Ref CognitoUserPool
+        GenerateSecret: false
+        ExplicitAuthFlows:
+          - ALLOW_USER_SRP_AUTH
+          - ALLOW_REFRESH_TOKEN_AUTH
+        PreventUserExistenceErrors: ENABLED
+
+    ApiGatewayAuthorizer:
+      Type: AWS::ApiGateway::Authorizer
+      Properties:
+        Name: CognitoAuthorizer
+        Type: COGNITO_USER_POOLS
+        IdentitySource: method.request.header.Authorization
+        RestApiId: !Ref ApiGatewayRestApi
+        ProviderARNs:
+          - !GetAtt CognitoUserPool.Arn
+
+  Outputs:
+    ApiEndpoint:
+      Value: !Sub 'https://${ApiGatewayRestApi}.execute-api.${self:provider.region}.amazonaws.com/${self:provider.stage}'
+    CognitoUserPoolId:
+      Value: !Ref CognitoUserPool
+    CognitoClientId:
+      Value: !Ref CognitoUserPoolClient
+    CloudFrontUrl:
+      Value: !GetAtt CloudFrontDistribution.DomainName
+    ScreenshotsBucket:
+      Value: !Ref ScreenshotsBucket

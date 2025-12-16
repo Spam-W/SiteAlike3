@@ -1,0 +1,38 @@
+{
+  "name": "sitealike",
+  "version": "1.0.0",
+  "description": "Tag-based website discovery platform",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared",
+    "tests"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "dev:backend": "npm run dev --workspace=backend",
+    "build": "npm run build --workspace=@sitealike/shared && npm run build --workspace=backend && npm run build --workspace=frontend",
+    "test": "npm run test --workspaces --if-present",
+    "test:aws": "npm run test:aws --workspace=tests",
+    "test:api": "npm run test:api --workspace=tests",
+    "lint": "npm run lint --workspaces --if-present",
+    "db:init": "tsx scripts/migrate.ts && tsx scripts/seed.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "setup": "npm install && npm run docker:up && npm run db:init",
+    "deploy": "npm run deploy --workspace=backend && npm run deploy --workspace=frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

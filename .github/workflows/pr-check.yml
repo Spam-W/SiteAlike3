@@ -1,0 +1,52 @@
+name: Pull Request Check
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  pr-check:
+    name: PR Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared package
+        run: npm run build --workspace=@sitealike/shared
+
+      - name: Lint all packages
+        run: |
+          npm run lint --workspace=@sitealike/shared || true
+          npm run lint --workspace=frontend || true
+          npm run lint --workspace=backend || true
+
+      - name: Type check
+        run: |
+          npm run build --workspace=backend
+          npm run build --workspace=frontend
+
+      - name: Check for console.log statements
+        run: |
+          if grep -r "console.log" --include="*.ts" --include="*.tsx" backend/src frontend/src --exclude-dir=node_modules; then
+            echo "⚠️ Warning: console.log statements found. Consider removing before merge."
+          fi
+
+      - name: Check bundle size
+        run: |
+          npm run build --workspace=frontend
+          du -sh frontend/dist
+          echo "Bundle contents:"
+          ls -la frontend/dist/assets/ || true
