@@ -1,4 +1,4 @@
-import { Site } from '@shared/site';
+import { Site } from '@sitealike/shared';
 import { SiteCard } from './SiteCard';
 import { EmptyState, SearchEmptyIcon } from '../common/EmptyState';
 import { PageLoader } from '../common/LoadingSpinner';

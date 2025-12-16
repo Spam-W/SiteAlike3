@@ -1,4 +1,4 @@
-import { Tag, TagCategory, TAG_CATEGORY_LABELS } from '@shared/tag';
+import { Tag, TagCategory, TAG_CATEGORY_LABELS } from '@sitealike/shared';
 import { TagChip } from './TagChip';
 
 interface TagListProps {

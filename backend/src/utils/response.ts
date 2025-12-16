@@ -1,5 +1,5 @@
 import { APIGatewayProxyResult } from 'aws-lambda';
-import { ApiResponse, ApiError, ERROR_CODES } from '@shared/api';
+import { ApiResponse, ApiError, ERROR_CODES } from '@sitealike/shared';
 
 // Success response helper
 export function success<T>(data: T, meta?: ApiResponse<T>['meta']): APIGatewayProxyResult {

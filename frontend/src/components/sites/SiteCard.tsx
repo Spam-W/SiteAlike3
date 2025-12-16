@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Site } from '@shared/site';
+import { Site } from '@sitealike/shared';
 import { TagChip } from '../tags/TagChip';
 
 interface SiteCardProps {
@@ -8,7 +8,7 @@ interface SiteCardProps {
 }
 
 export function SiteCard({ site, onTagClick }: SiteCardProps) {
-  const thumbnailUrl = site.screenshots.thumbnail || '/placeholder-site.png';
+  const thumbnailUrl = site.screenshots?.thumbnail || site.thumbnailUrl || '/placeholder-site.png';
 
   return (
     <article className="site-card group">
@@ -58,7 +58,7 @@ export function SiteCard({ site, onTagClick }: SiteCardProps) {
               name={tag.name}
               category={tag.category}
               size="sm"
-              onClick={() => onTagClick?.(tag.slug)}
+              onClick={() => tag.slug && onTagClick?.(tag.slug)}
             />
           ))}
           {site.tags.length > 5 && (
@@ -75,13 +75,13 @@ export function SiteCard({ site, onTagClick }: SiteCardProps) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
-            {site.stats.views}
+            {site.stats?.views ?? 0}
           </span>
           <span className="flex items-center gap-1">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
-            {site.stats.favorites}
+            {site.stats?.favorites ?? 0}
           </span>
         </div>
       </div>

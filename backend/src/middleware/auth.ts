@@ -1,6 +1,6 @@
 import { APIGatewayProxyEvent } from 'aws-lambda';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
-import { query, queryOne } from '../services/database';
+import { queryOne } from '../services/database';
 
 interface DecodedToken {
   sub: string;
@@ -17,7 +17,7 @@ interface AuthUser {
 }
 
 // JWT verifier (cached for Lambda warm starts)
-let verifier: CognitoJwtVerifier<{ userPoolId: string; tokenUse: 'id'; clientId: string }> | null = null;
+let verifier: ReturnType<typeof CognitoJwtVerifier.create> | null = null;
 
 function getVerifier() {
   if (!verifier) {

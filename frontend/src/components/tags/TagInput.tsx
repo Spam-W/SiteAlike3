@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Tag, TagCategory, TAG_CATEGORY_COLORS } from '@shared/tag';
+import { Tag, TAG_CATEGORY_COLORS } from '@sitealike/shared';
 import { useDebounce } from '@/hooks/useDebounce';
 import { tagService } from '@/services/tagService';
 
 interface TagInputProps {
   selectedTags: Tag[];
-  onTagAdd: (tag: Tag) => void;
-  onTagRemove: (tag: Tag) => void;
+  onTagAdd?: (tag: Tag) => void;
+  onTagRemove?: (tag: Tag) => void;
+  onTagsChange?: (tags: Tag[]) => void;
   placeholder?: string;
   maxTags?: number;
 }
@@ -15,9 +16,26 @@ export function TagInput({
   selectedTags,
   onTagAdd,
   onTagRemove,
+  onTagsChange,
   placeholder = 'Add tags...',
   maxTags = 20,
 }: TagInputProps) {
+  const handleTagAdd = useCallback((tag: Tag) => {
+    if (onTagsChange) {
+      onTagsChange([...selectedTags, tag]);
+    } else if (onTagAdd) {
+      onTagAdd(tag);
+    }
+  }, [selectedTags, onTagsChange, onTagAdd]);
+
+  const handleTagRemove = useCallback((tag: Tag) => {
+    if (onTagsChange) {
+      onTagsChange(selectedTags.filter(t => t.id !== tag.id));
+    } else if (onTagRemove) {
+      onTagRemove(tag);
+    }
+  }, [selectedTags, onTagsChange, onTagRemove]);
+
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<Tag[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -71,12 +89,12 @@ export function TagInput({
 
   const handleSelect = useCallback((tag: Tag) => {
     if (selectedTags.length >= maxTags) return;
-    onTagAdd(tag);
+    handleTagAdd(tag);
     setQuery('');
     setSuggestions([]);
     setShowSuggestions(false);
     inputRef.current?.focus();
-  }, [selectedTags.length, maxTags, onTagAdd]);
+  }, [selectedTags.length, maxTags, handleTagAdd]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -91,7 +109,7 @@ export function TagInput({
     } else if (e.key === 'Escape') {
       setShowSuggestions(false);
     } else if (e.key === 'Backspace' && query === '' && selectedTags.length > 0) {
-      onTagRemove(selectedTags[selectedTags.length - 1]);
+      handleTagRemove(selectedTags[selectedTags.length - 1]);
     }
   };
 
@@ -113,7 +131,7 @@ export function TagInput({
             {tag.name}
             <button
               type="button"
-              onClick={() => onTagRemove(tag)}
+              onClick={() => handleTagRemove(tag)}
               className="hover:opacity-60"
             >
               ×
@@ -160,9 +178,9 @@ export function TagInput({
                     style={{ backgroundColor: TAG_CATEGORY_COLORS[tag.category] }}
                   />
                   <span className="text-surface-100">{tag.name}</span>
-                  {tag.aliases?.length > 0 && (
+                  {(tag.aliases?.length ?? 0) > 0 && (
                     <span className="text-surface-500 text-xs">
-                      ({tag.aliases.slice(0, 2).join(', ')})
+                      ({tag.aliases?.slice(0, 2).join(', ')})
                     </span>
                   )}
                 </span>

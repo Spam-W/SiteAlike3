@@ -170,7 +170,7 @@ export const ProfilePage: React.FC = () => {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-gray-800 rounded-lg p-4 border border-gray-700 text-center">
-          <div className="text-2xl font-bold text-blue-400">{profile.stats?.submittedSites || 0}</div>
+          <div className="text-2xl font-bold text-blue-400">{profile.stats?.sitesSubmitted || 0}</div>
           <div className="text-gray-400 text-sm">Sites Submitted</div>
         </div>
         <div className="bg-gray-800 rounded-lg p-4 border border-gray-700 text-center">

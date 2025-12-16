@@ -1,4 +1,4 @@
-import { ParsedSearch, MetaFilter } from '@shared/search';
+import { ParsedSearch } from '@sitealike/shared';
 
 /**
  * Parse a Danbooru-style search query into structured components

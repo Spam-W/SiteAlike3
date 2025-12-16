@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Tag, TAG_CATEGORY_COLORS } from '@shared/tag';
+import { Tag, TAG_CATEGORY_COLORS } from '@sitealike/shared';
 import { useDebounce } from '@/hooks/useDebounce';
 import { tagService } from '@/services/tagService';
 
@@ -100,7 +100,7 @@ export function SearchBar({
         setHighlightedIndex((prev) => Math.max(prev - 1, 0));
       } else if (e.key === 'Tab' || (e.key === 'Enter' && suggestions[highlightedIndex])) {
         e.preventDefault();
-        insertTag(suggestions[highlightedIndex].slug);
+        insertTag(suggestions[highlightedIndex]?.slug || suggestions[highlightedIndex]?.name || '');
       } else if (e.key === 'Escape') {
         setShowSuggestions(false);
       }
@@ -152,7 +152,7 @@ export function SearchBar({
               className={`w-full flex items-center justify-between px-4 py-2 text-left hover:bg-surface-700 ${
                 index === highlightedIndex ? 'bg-surface-700' : ''
               }`}
-              onClick={() => insertTag(tag.slug)}
+              onClick={() => insertTag(tag.slug || tag.name)}
             >
               <span className="flex items-center gap-2">
                 <span

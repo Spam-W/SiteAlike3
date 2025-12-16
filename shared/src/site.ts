@@ -1,23 +1,29 @@
 // ===== Site Types =====
 
-import { Tag } from './tag';
+import { Tag } from './tag.js';
 
-export type SiteStatus = 'pending' | 'active' | 'flagged' | 'deleted';
+export type SiteStatus = 'pending' | 'approved' | 'rejected' | 'active' | 'flagged' | 'deleted';
 export type SiteRating = 'safe' | 'questionable' | 'explicit';
 
 export interface Site {
   id: string;
   url: string;
-  title: string;
+  name: string;
+  title?: string;
   description?: string;
-  screenshots: {
+  screenshotUrl?: string;
+  thumbnailUrl?: string;
+  screenshots?: {
     full?: string;      // CloudFront URL for full screenshot
     thumbnail?: string; // CloudFront URL for thumbnail
   };
   tags: Tag[];
+  tagCount?: number;
   status: SiteStatus;
   rating: SiteRating;
-  stats: {
+  viewCount?: number;
+  favoritesCount?: number;
+  stats?: {
     views: number;
     favorites: number;
   };
@@ -29,17 +35,24 @@ export interface Site {
   updatedAt: string;
 }
 
+// Alias for list views with less data
+export type SiteListItem = Site;
+
 export interface SiteInput {
   url: string;
-  title: string;
+  name?: string;
+  title?: string;
   description?: string;
-  tags: string[];  // Tag slugs
+  tagIds?: string[];  // Tag IDs
+  tags?: string[];    // Tag slugs
   rating?: SiteRating;
 }
 
 export interface SiteUpdateInput {
+  name?: string;
   title?: string;
   description?: string;
+  tagIds?: string[];
   tags?: string[];
   status?: SiteStatus;
   rating?: SiteRating;

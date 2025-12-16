@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { signIn, signOut, signUp, getCurrentUser, fetchAuthSession } from 'aws-amplify/auth';
-import { UserRole } from '@shared/user';
 import { userService } from '@/services/userService';
 
 interface AuthUser {
@@ -9,19 +8,21 @@ interface AuthUser {
   cognitoId: string;
   username: string;
   email: string;
-  role: UserRole;
+  role: 'user' | 'moderator' | 'admin';
   avatarUrl?: string;
 }
 
-interface AuthState {
+export interface AuthState {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  loading: boolean;
+  error: string | null;
   token: string | null;
   
   // Actions
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, username: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<boolean>;
+  register: (email: string, password: string, username: string) => Promise<boolean>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   getToken: () => Promise<string | null>;
@@ -33,21 +34,25 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       isAuthenticated: false,
       isLoading: true,
+      loading: false,
+      error: null,
       token: null,
 
-      login: async (email: string, password: string) => {
-        set({ isLoading: true });
+      login: async (email: string, password: string): Promise<boolean> => {
+        set({ loading: true, error: null });
         try {
           await signIn({ username: email, password });
           await get().checkAuth();
+          set({ loading: false });
+          return true;
         } catch (error) {
-          set({ isLoading: false });
-          throw error;
+          set({ loading: false, error: (error as Error).message });
+          return false;
         }
       },
 
-      register: async (email: string, password: string, username: string) => {
-        set({ isLoading: true });
+      register: async (email: string, password: string, username: string): Promise<boolean> => {
+        set({ loading: true, error: null });
         try {
           await signUp({
             username: email,
@@ -60,10 +65,11 @@ export const useAuthStore = create<AuthState>()(
             },
           });
           // User needs to verify email before logging in
-          set({ isLoading: false });
+          set({ loading: false });
+          return true;
         } catch (error) {
-          set({ isLoading: false });
-          throw error;
+          set({ loading: false, error: (error as Error).message });
+          return false;
         }
       },
 

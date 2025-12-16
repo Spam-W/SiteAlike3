@@ -6,7 +6,7 @@ import { SearchFilters } from '../components/search/SearchFilters';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
 import { Pagination } from '../components/common/Pagination';
-import { useSearchStore } from '../store/searchStore';
+import { useSearchStore, SortOption } from '../store/searchStore';
 import { siteService } from '../services/siteService';
 import type { SiteListItem } from '@sitealike/shared';
 
@@ -41,7 +41,7 @@ export const SearchPage: React.FC = () => {
       rating: rating as 'safe' | 'questionable' | 'explicit' | '',
       category,
     });
-    setSort(sortParam as 'relevance' | 'newest' | 'popular' | 'name');
+    setSort(sortParam as SortOption);
     setPage(pageParam);
   }, []);
 
@@ -95,14 +95,14 @@ export const SearchPage: React.FC = () => {
       {/* Search Header */}
       <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
         <SearchBar
-          value={query}
-          onChange={handleSearch}
+          onSearch={handleSearch}
+          initialValue={query}
           placeholder="Search with tags... (e.g., react frontend -deprecated)"
         />
         <SearchFilters
-          filters={filters}
+          rating={filters.rating as 'safe' | 'questionable' | 'all' || 'all'}
           sort={sort}
-          onFiltersChange={(f) => { setFilters(f); setPage(1); }}
+          onRatingChange={(r) => { setFilters({ ...filters, rating: r === 'all' ? '' : r }); setPage(1); }}
           onSortChange={(s) => { setSort(s); setPage(1); }}
         />
       </div>

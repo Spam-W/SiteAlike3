@@ -1,10 +1,11 @@
-import { SortOption } from '@shared/search';
+import { SortOption } from '@/store/searchStore';
 
 interface SearchFiltersProps {
   sort: SortOption;
   rating: 'safe' | 'questionable' | 'all';
   onSortChange: (sort: SortOption) => void;
   onRatingChange: (rating: 'safe' | 'questionable' | 'all') => void;
+  onFiltersChange?: (filters: { rating: string; category: string }) => void;
 }
 
 export function SearchFilters({
