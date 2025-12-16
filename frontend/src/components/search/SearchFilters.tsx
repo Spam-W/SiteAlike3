@@ -9,14 +9,21 @@ interface SearchFiltersProps {
 }
 
 export function SearchFilters({
-  sort,
-  rating,
-  onSortChange,
-  onRatingChange,
+  sort: _sort,
+  rating: _rating,
+  onSortChange: _onSortChange,
+  onRatingChange: _onRatingChange,
 }: SearchFiltersProps) {
+  // Filters are hidden for now - out of scope
+  // Keeping props to avoid breaking parent components
+  void _sort; void _rating; void _onSortChange; void _onRatingChange;
+  
+  return null;
+
+  /* Sort and Rating filters - hidden for now, out of scope
   return (
     <div className="flex flex-wrap items-center gap-4 mb-6 p-4 bg-surface-800 rounded-lg">
-      {/* Sort */}
+      {/* Sort *}
       <div className="flex items-center gap-2">
         <label className="text-sm text-surface-400">Sort:</label>
         <select
@@ -32,7 +39,7 @@ export function SearchFilters({
         </select>
       </div>
 
-      {/* Rating */}
+      {/* Rating *}
       <div className="flex items-center gap-2">
         <label className="text-sm text-surface-400">Rating:</label>
         <select
@@ -46,7 +53,7 @@ export function SearchFilters({
         </select>
       </div>
 
-      {/* Search syntax help */}
+      {/* Search syntax help *}
       <div className="flex-1 text-right">
         <button className="text-sm text-surface-500 hover:text-surface-300 underline-offset-2 hover:underline">
           Search syntax help
@@ -54,4 +61,5 @@ export function SearchFilters({
       </div>
     </div>
   );
+  */
 }

@@ -68,7 +68,7 @@ export function SiteCard({ site, onTagClick }: SiteCardProps) {
           )}
         </div>
 
-        {/* Stats */}
+        {/* Stats - hidden for now, out of scope
         <div className="flex items-center gap-4 mt-3 pt-3 border-t border-surface-700 text-xs text-surface-500">
           <span className="flex items-center gap-1">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -84,6 +84,7 @@ export function SiteCard({ site, onTagClick }: SiteCardProps) {
             {site.stats?.favorites ?? 0}
           </span>
         </div>
+        */}
       </div>
     </article>
   );

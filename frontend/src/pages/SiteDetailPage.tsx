@@ -108,9 +108,9 @@ export const SiteDetailPage: React.FC = () => {
 
       {/* Screenshot */}
       <div className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700">
-        {site.screenshotUrl ? (
+        {(site.screenshots?.full || site.screenshotUrl) ? (
           <img
-            src={site.screenshotUrl}
+            src={site.screenshots?.full || site.screenshotUrl}
             alt={`Screenshot of ${site.name}`}
             className="w-full h-auto"
           />
@@ -140,20 +140,12 @@ export const SiteDetailPage: React.FC = () => {
       </div>
 
       {/* Meta Info */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+      <div className="grid grid-cols-2 gap-4 text-sm">
         <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
           <div className="text-gray-500">Added</div>
           <div className="text-gray-200">
             {new Date(site.createdAt).toLocaleDateString()}
           </div>
-        </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <div className="text-gray-500">Views</div>
-          <div className="text-gray-200">{site.viewCount || 0}</div>
-        </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <div className="text-gray-500">Favorites</div>
-          <div className="text-gray-200">{site.favoritesCount || 0}</div>
         </div>
         <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
           <div className="text-gray-500">Status</div>
