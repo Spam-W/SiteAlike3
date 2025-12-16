@@ -22,6 +22,11 @@ export function SearchBar({
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Sync with external initialValue changes
+  useEffect(() => {
+    setQuery(initialValue);
+  }, [initialValue]);
+
   // Extract the current word being typed for autocomplete
   const getCurrentWord = () => {
     const cursorPos = inputRef.current?.selectionStart || query.length;

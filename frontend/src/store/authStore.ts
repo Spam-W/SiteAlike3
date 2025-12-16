@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { signIn, signOut, signUp, getCurrentUser, fetchAuthSession } from 'aws-amplify/auth';
 import { userService } from '@/services/userService';
+import { USE_MOCK_DATA, mockUserProfile } from '@/services/mockData';
 
 interface AuthUser {
   id: string;
@@ -40,6 +41,25 @@ export const useAuthStore = create<AuthState>()(
 
       login: async (email: string, password: string): Promise<boolean> => {
         set({ loading: true, error: null });
+        
+        // Mock mode - simulate login
+        if (USE_MOCK_DATA) {
+          set({
+            loading: false,
+            isAuthenticated: true,
+            user: {
+              id: mockUserProfile.id,
+              cognitoId: 'mock-cognito-id',
+              username: mockUserProfile.username,
+              email: mockUserProfile.email,
+              role: mockUserProfile.role,
+              avatarUrl: mockUserProfile.avatarUrl,
+            },
+            token: 'mock-token',
+          });
+          return true;
+        }
+        
         try {
           await signIn({ username: email, password });
           await get().checkAuth();
@@ -53,6 +73,13 @@ export const useAuthStore = create<AuthState>()(
 
       register: async (email: string, password: string, username: string): Promise<boolean> => {
         set({ loading: true, error: null });
+        
+        // Mock mode - simulate registration
+        if (USE_MOCK_DATA) {
+          set({ loading: false });
+          return true;
+        }
+        
         try {
           await signUp({
             username: email,
@@ -74,6 +101,11 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: async () => {
+        if (USE_MOCK_DATA) {
+          set({ user: null, isAuthenticated: false, token: null });
+          return;
+        }
+        
         try {
           await signOut();
         } catch {
@@ -84,6 +116,25 @@ export const useAuthStore = create<AuthState>()(
 
       checkAuth: async () => {
         set({ isLoading: true });
+        
+        // Mock mode - auto-login with mock user
+        if (USE_MOCK_DATA) {
+          set({
+            user: {
+              id: mockUserProfile.id,
+              cognitoId: 'mock-cognito-id',
+              username: mockUserProfile.username,
+              email: mockUserProfile.email,
+              role: mockUserProfile.role,
+              avatarUrl: mockUserProfile.avatarUrl,
+            },
+            isAuthenticated: true,
+            isLoading: false,
+            token: 'mock-token',
+          });
+          return;
+        }
+        
         try {
           const cognitoUser = await getCurrentUser();
           const session = await fetchAuthSession();
@@ -116,6 +167,10 @@ export const useAuthStore = create<AuthState>()(
       },
 
       getToken: async () => {
+        if (USE_MOCK_DATA) {
+          return 'mock-token';
+        }
+        
         try {
           const session = await fetchAuthSession();
           return session.tokens?.idToken?.toString() || null;

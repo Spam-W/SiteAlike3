@@ -1,10 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { SearchBar } from '../search/SearchBar';
 
 export function Header() {
   const { user, isAuthenticated, logout } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Don't show search bar on search page (it has its own)
+  const isSearchPage = location.pathname === '/search';
 
   const handleSearch = (query: string) => {
     navigate(`/search?q=${encodeURIComponent(query)}`);
@@ -27,10 +31,12 @@ export function Header() {
             <span className="text-xl font-bold text-surface-100">SiteAlike</span>
           </Link>
 
-          {/* Search Bar */}
-          <div className="flex-1 max-w-xl mx-8">
-            <SearchBar onSearch={handleSearch} />
-          </div>
+          {/* Search Bar - hidden on search page */}
+          {!isSearchPage && (
+            <div className="flex-1 max-w-xl mx-8">
+              <SearchBar onSearch={handleSearch} />
+            </div>
+          )}
 
           {/* Navigation */}
           <nav className="flex items-center space-x-4">
